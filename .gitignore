@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+
+.ЛР10/
+
+.venv/
+
+.vscode/
+.idea/
+
+data/output.txt
+data/app.log
