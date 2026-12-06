@@ -1,5 +1,8 @@
 """Класс-конвейер: последовательное применение преобразователей."""
 from typing import Callable, Iterator, List, Optional
+import logging
+
+logger = logging.getLogger("textcli")
 
 Transformer = Callable[[str], str]
 StepCallback = Callable[[Transformer, str], None]
@@ -21,6 +24,8 @@ class TextProcessor:
         """Применяет все преобразователи и возвращает итоговый текст."""
         for transformer in self:
             text = transformer(text)
+            logger.debug(f'Результат применения преобразователя {transformer.__name__}: \n{text}')
             if on_step is not None:
                 on_step(transformer, text)
+                
         return text

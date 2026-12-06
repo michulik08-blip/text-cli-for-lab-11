@@ -2,13 +2,14 @@
 import argparse
 import sys
 from pathlib import Path
-from datetime import datetime
+import logging
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
 from textcli import Analyzer, TextProcessor, __version__
 from textcli.factories import (create_replacer, create_prefix_adder, 
                                create_word_filter)
+from textcli.logger import setup_logging
 
 
 def parse_args() -> argparse.Namespace:
@@ -40,22 +41,13 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 LOG_PATH = Path(__file__).resolve().parent / "data" / "app.log"
+logger = logging.getLogger('textcli')
 
-
-def write_log(level: str, message: str) -> None:
-    """Дописывает строку в журнал: [дата время] [УРОВЕНЬ] сообщение."""
-    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    try:
-        LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-        with LOG_PATH.open("a", encoding="utf-8") as log_file:
-            log_file.write(f"[{timestamp}] [{level}] {message}\n")
-    except OSError as error:
-        print(f"Предупреждение: не удалось записать журнал: {error}")
 
 def fail(message: str, code: int) -> int:
     """Печатает ошибку, пишет её в журнал и возвращает код выхода."""
     print(f"Ошибка: {message}")
-    write_log("ERROR", message)
+    logger.error(message)
     return code
 
 def load_data(path: Path) -> str:
@@ -86,14 +78,12 @@ def mode_process(text: str, args: argparse.Namespace) -> str:
     if not transformers:
         print("Предупреждение: фильтры не заданы, возвращаю текст "
               "без изменений")
-        write_log("WARNING", "Фильтры не заданы, текст без изменений")
+        logger.warning("Фильтры не заданы, текст без изменений")
         return text
 
     def on_step(transformer, result):
-        write_log("INFO", f"Применён фильтр {transformer.__name__}, "
-                          f"размер после: {len(result)} символов")
-        if args.verbose:
-            print(f"[шаг] {transformer.__name__}:\n{result}\n")
+        logger.debug(f"Применён фильтр {transformer.__name__}, "
+                    f"размер после: {len(result)} символов")
 
     return TextProcessor(transformers).process(text, on_step=on_step)
 
@@ -107,8 +97,7 @@ def mode_analyze(text: str, args: argparse.Namespace) -> None:
     
     for transformer in transformers:
         analyzer(transformer)
-        write_log("INFO", f"Применён фильтр {transformer.__name__}, "
-                          f"размер после: {len(analyzer)} символов")
+        logger.info(f"Применён фильтр {transformer.__name__}, размер после: {len(analyzer)} символов")
         
     print("Применённые преобразователи:", analyzer.history() or "нет")
     print("Размер текста (символов):", len(analyzer))
@@ -129,8 +118,11 @@ def mode_stats(text: str, args: argparse.Namespace) -> None:
 def main() -> int:
     """Связывает всё вместе и возвращает код выхода."""
     args = parse_args()
-    write_log("INFO", f"Запуск textcli v{__version__}")
-    write_log("INFO", f"Аргументы: {vars(args)}")
+    logger = setup_logging(LOG_PATH, args.verbose)
+
+    logger.info(f"Запуск textcli v{__version__}")
+    logger.info(f"Аргументы: {vars(args)}")
+    
     if args.verbose:
         print(f"textcli v{__version__}")
 
@@ -145,12 +137,12 @@ def main() -> int:
         return fail(f"нет прав на чтение файла: {input_path}", 1)
     except UnicodeDecodeError:
         return fail(f"{input_path} не читается как текст UTF-8", 3)
-    write_log("INFO", f"Загружен файл: {input_path} ({len(text)} символов)")
+    logger.info(f"Загружен файл: {input_path} ({len(text)} символов)")
     if not text.strip():
         print("Предупреждение: входной файл пустой")
-        write_log("WARNING", "Входной файл пустой")
+        logger.warning("Входной файл пустой")
 
-    write_log("INFO", f"Режим работы: {args.mode}")
+    logger.info(f"Режим работы: {args.mode}")
     if args.mode == "process":
         result = mode_process(text, args)
         try:
@@ -160,14 +152,13 @@ def main() -> int:
         except OSError as error:
             return fail(f"ошибка записи файла {args.output}: {error}", 2)
         print(f"Результат сохранён: {args.output}")
-        write_log("INFO", f"Результат сохранён: {args.output} "
-                          f"({len(result)} символов)")
+        logger.info(f"Результат сохранён: {args.output} ({len(result)} символов)")
     elif args.mode == "analyze":
         mode_analyze(text, args)
     else:
         mode_stats(text, args)
 
-    write_log("INFO", "Завершение работы, код выхода 0")
+    logger.info("Завершение работы, код выхода 0")
     return 0
 
 

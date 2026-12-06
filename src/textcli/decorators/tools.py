@@ -1,17 +1,19 @@
 """Декораторы: логирование вызовов, подсчёт вызовов, повторные попытки."""
 import functools
 from typing import Any, Callable
+import logging
 
+logger = logging.getLogger("textcli")
 
 def log_calls(func: Callable[..., Any]) -> Callable[..., Any]:
     """Выводит в консоль имя функции, аргументы и результат вызова."""
     @functools.wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
-        print(f' ВЫЗОВ ФУНКЦИИ "{func.__name__}"\nАргументы: {args}')
+        logger.debug(f' ВЫЗОВ ФУНКЦИИ "{func.__name__}"\nАргументы: {args}')
 
         result = func(*args, **kwargs)
 
-        print(f'Результат: {result}')
+        logger.debug(f'Результат: {result}')
         return result
     return wrapper
 
@@ -35,7 +37,7 @@ def retry(times: int = 3) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
         def wrapper(*args: Any, **kwargs: Any) -> Any:
             count = 1
             for attempt in range(times):
-                print(f'Попытка вызова функции №{count}')
+                logger.debug(f'Попытка вызова функции №{count}')
                 try:
                     return func(*args, **kwargs)
                 except Exception:
