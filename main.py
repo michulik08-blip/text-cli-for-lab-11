@@ -1,14 +1,13 @@
 """Точка входа CLI-утилиты textcli."""
 import argparse
+import logging
 import sys
 from pathlib import Path
-import logging
-
+    
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
 from textcli import Analyzer, TextProcessor, __version__
-from textcli.factories import (create_replacer, create_prefix_adder, 
-                               create_word_filter)
+from textcli.factories import create_prefix_adder, create_replacer, create_word_filter
 from textcli.logger import setup_logging
 
 
