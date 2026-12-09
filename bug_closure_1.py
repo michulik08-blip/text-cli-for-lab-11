@@ -118,9 +118,9 @@ def retry(times: int = 3) -> Callable:
 class TextAnalyzer:
     """Класс-анализатор, хранящий текст и применяющий к нему преобразователи."""
 
-    def __init__(self, text: str, history: List[str] = []):
+    def __init__(self, text: str):
         self._data = text
-        self._history = history
+        self._history = []
 
     def __call__(self, transformer: Callable) -> None:
         """Применяет преобразователь к тексту, мутирует объект, обновляет историю."""
@@ -134,7 +134,7 @@ class TextAnalyzer:
 
     def __str__(self) -> str:
         """Красивое представление: первые 50 символов текста."""
-        return f"{self._data[:50]}"
+        return self._data[:50]
 
     def history(self) -> List[str]:
         """Возвращает список имён применённых преобразователей."""
@@ -159,6 +159,8 @@ class TextProcessor:
             current = t(current)
             print(f"[{name}] длина результата: {len(current)}")
         print(f"[FINAL] Итоговая длина: {len(current)} символов")
+
+        return current
 
     def __len__(self) -> int:
         """Возвращает количество преобразователей в конвейере."""
@@ -236,7 +238,7 @@ if __name__ == "__main__":
     # Тест 6: Красивое представление __str__
     print("\n--- Тест 6: __str__ ---")
     analyzer = TextAnalyzer(SAMPLE_TEXT)
-    print(f"str(analyzer): {analyzer}")
+    print(f"str(analyzer):\n{analyzer}")
     print("Ожидаем: первые 50 символов текста, а не адрес в памяти")
 
     # Тест 7: Конвейер возвращает результат
