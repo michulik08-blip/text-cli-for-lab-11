@@ -272,6 +272,29 @@ python profile_timeit.py
 | Получение статистики | 0.000004849 сек. |
 | Обработка через TextProcessor | 0.000007947 сек. |
 
+**Топ 5 функций**
+
+Для режима process:
+- {built-in method builtins.exec} - 0.034sec
+- main.py:1(<module>) - 0.034sec
+- _find_and_load - 0.029sec
+- _find_and_load_unlocked - 0.029sec
+- _load_unlocked - 0.028
+
+Для режима analyze:
+- {built-in method builtins.exec} - 0.034sec
+- main.py:1(<module>) - 0.034sec
+- _find_and_load - 0.030sec
+- _find_and_load_unlocked - 0.030sec
+- _load_unlocked - 0.028sec
+
+Для режима stats:
+- {built-in method builtins.exec} - 0.041sec
+- main.py:1(<module>) - 0.041sec
+- _find_and_load - 0.036sec
+- find_and_load_unlocked - 0.036sec
+- _load_unlocked - 0.035sec
+
 Самой быстрой операцией оказалась замена текста с помощью `str.replace()`. Наибольшее время выполнения показала обработка через `TextProcessor`, поскольку она включает последовательное применение нескольких преобразователей.
 
 ### Рекомендации по оптимизации
