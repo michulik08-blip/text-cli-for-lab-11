@@ -1,12 +1,14 @@
 __pycache__/
 *.pyc
 
-ЛР11.pdf/
+ЛР12.pdf
 
 .venv/
 
 .vscode/
 .idea/
+
+reports_for_lab_11/
 
 report_profile.md
 
