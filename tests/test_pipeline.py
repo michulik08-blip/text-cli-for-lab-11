@@ -12,7 +12,7 @@ class TestProcessor(unittest.TestCase):
     def setUp(self):
         self.p = TextProcessor([create_replacer("a", "b"), create_prefix_adder(">")])
 
-    def test_process_order(self):
+    def test_TextProcessor_for_right_order(self):
         self.assertEqual(self.p.process("aa"), ">bb")
 
     def test_len_and_iter(self):
@@ -24,6 +24,3 @@ class TestProcessor(unittest.TestCase):
         self.p.process("aa", on_step=lambda t, text: steps.append(text))
         self.assertEqual(steps, ["bb", ">bb"])
 
-
-if __name__ == "__main__":
-    unittest.main()

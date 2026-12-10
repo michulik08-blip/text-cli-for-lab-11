@@ -21,7 +21,7 @@ class TestFactories(unittest.TestCase):
         pipe = create_pipeline([create_replacer("a", "b"), create_prefix_adder(">")])
         self.assertEqual(pipe("aa"), ">bb")
 
-    def test_empty_input(self):
+    def test_word_filter_and_prefix_for_right_work(self):
         self.assertEqual(create_word_filter(3)(""), "")
         self.assertEqual(create_prefix_adder(">")(""), "")
 

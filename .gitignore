@@ -8,9 +8,13 @@ __pycache__/
 .vscode/
 .idea/
 
+.coverage
+
 reports_for_lab_11/
 
 report_profile.md
+
+htmlcov/
 
 data/output.txt
 data/app.log

@@ -310,3 +310,5 @@ python profile_timeit.py
 Исходный код проекта размещён на GitHub.
 
 **Ссылка на репозиторий:** https://github.com/michulik08-blip/text-cli
+
+3NGlKKKB3lCBlddVbf0maP2T8w9

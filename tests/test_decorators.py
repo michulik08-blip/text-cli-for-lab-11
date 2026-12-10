@@ -10,7 +10,7 @@ from textcli.decorators import log_calls, count_calls, retry
 
 
 class TestDecorators(unittest.TestCase):
-    def test_count_calls(self):
+    def test_count_calls_for_truely_counter(self):
         @count_calls
         def greet(name):
             return f"Привет, {name}!"
@@ -19,17 +19,17 @@ class TestDecorators(unittest.TestCase):
         greet("Python")
         self.assertEqual(greet.call_count, 2)
 
-    def test_log_calls(self):
+    def test_log_calls_checking_correct_results(self):
         @log_calls
         def add(a, b):
             return a + b
 
-        buf = io.StringIO()
-        with redirect_stdout(buf):
+        with self.assertLogs("textcli", level="DEBUG") as log:
             result = add(2, 3)
+
         self.assertEqual(result, 5)
-        self.assertIn("add", buf.getvalue())
-        self.assertIn("Результат: 5", buf.getvalue())
+        self.assertIn("add", log.output[0])
+        self.assertIn("Результат: 5", log.output[1])
 
     def test_retry_succeeds_after_failures(self):
         calls = []
